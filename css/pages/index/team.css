@@ -2,7 +2,10 @@
 .team-grid {
   display: grid;
   gap: 12px;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  max-width: 860px;
+  margin-left: auto;
+  margin-right: auto;
   margin-top: 32px;
 }
 .team-grid article {
@@ -21,12 +24,12 @@
   border-radius: 50%;
   color: #6dad95;
   display: flex;
-  flex: 0 0 132px;
-  height: 132px;
+  flex: 0 0 184px;
+  height: 184px;
   justify-content: center;
   margin: 0 auto 10px;
   overflow: hidden;
-  width: 132px;
+  width: 184px;
   box-shadow: 0 8px 22px rgba(0, 0, 0, 0.25);
 }
 .team-photo img {

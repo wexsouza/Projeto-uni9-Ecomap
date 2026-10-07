@@ -8,9 +8,9 @@
 .faculty-grid {
   display: grid;
   gap: 32px 24px;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   margin: 34px auto 0;
-  max-width: 980px; /* Aumentei um pouco para caber as fotos maiores */
+  max-width: 900px;
   place-items: start center;
 }
 
@@ -32,10 +32,10 @@
   color: var(--verde-escuro);
   display: flex;
   font-size: 0.82rem;
-  height: 180px;
+  height: 234px;
   justify-content: center;
   overflow: hidden;
-  width: 180px;
+  width: 234px;
   transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
 
@@ -84,7 +84,7 @@
     gap: 24px 12px;
   }
   .faculty-photo {
-    height: 140px;
-    width: 140px;
+    height: 150px;
+    width: 150px;
   }
 }

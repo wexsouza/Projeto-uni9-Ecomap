@@ -213,7 +213,7 @@
   margin-top: clamp(28px, 7vh, 68px);
 }
 .team-grid {
-  margin-top: clamp(20px, 5vh, 32px);
+  margin-top: clamp(6px, 1vh, 12px);
 }
 
 @media (max-height: 760px) and (min-width: 761px) {
@@ -259,9 +259,9 @@
     min-height: 285px;
   }
   .team-photo {
-    flex-basis: 108px;
-    height: 108px;
-    width: 108px;
+    flex-basis: 144px;
+    height: 144px;
+    width: 144px;
   }
 }
 
