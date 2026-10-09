@@ -1,6 +1,14 @@
+# Arquivos de ambiente e segredos
 .env
 **/.env
+
+# Banco de dados local
+Wall-E/ecomap.db
+
+# Arquivos Python temporários
 __pycache__/
 *.py[cod]
-.venv/
+
+# Ambientes virtuais
 venv/
+.venv/

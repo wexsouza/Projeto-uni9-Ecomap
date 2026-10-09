@@ -1,9 +1,11 @@
 import os
 import tempfile
+import sqlite3
 from pathlib import Path
 
 from dotenv import load_dotenv
-from flask import Flask, jsonify, request, send_from_directory
+from flask import Flask, jsonify, request, send_from_directory, session
+from werkzeug.security import generate_password_hash, check_password_hash
 
 from ai import (
     CHAT_INSTRUCTIONS,
@@ -11,7 +13,9 @@ from ai import (
     get_openai_client,
 )
 
+from database import conectar, criar_tabelas
 
+# ---------------------------------------------------------
 # ---------------------------------------------------------
 # CONFIGURAÇÃO
 # ---------------------------------------------------------
@@ -24,10 +28,23 @@ load_dotenv(BASE_DIR.parent / ".env")
 
 PROJECT_ROOT = BASE_DIR.parent
 
-
 app = Flask(__name__)
 
+SECRET_KEY = os.getenv("SECRET_KEY")
+
+if not SECRET_KEY and (
+    os.getenv("RENDER") or os.getenv("FLASK_ENV") == "production"
+):
+    raise RuntimeError(
+        "Configure SECRET_KEY nas variáveis de ambiente."
+    )
+
+app.secret_key = SECRET_KEY or "chave-local-desenvolvimento"
+
+
 app.config["MAX_CONTENT_LENGTH"] = 10 * 1024 * 1024
+
+criar_tabelas()
 
 
 # ---------------------------------------------------------
@@ -224,6 +241,218 @@ def question():
 
 
 # ---------------------------------------------------------
+# AUTENTICAÇÃO
+# ---------------------------------------------------------
+
+@app.post("/api/cadastro")
+def cadastrar_usuario():
+
+    dados = request.get_json(silent=True) or {}
+
+    nome = str(dados.get("nome", "")).strip()
+    email = str(dados.get("email", "")).strip().lower()
+    telefone = str(dados.get("telefone", "")).strip()
+    endereco = str(dados.get("endereco", "")).strip()
+    senha = str(dados.get("senha", ""))
+    tipo = str(dados.get("tipo", "")).strip()
+
+    cpf = str(dados.get("cpf", "")).strip()
+    estado_civil = str(dados.get("estadoCivil", "")).strip()
+
+    if not nome or not email or not telefone or not endereco or not senha:
+        return _error(
+            "Preencha todos os campos obrigatórios."
+        )
+
+    if tipo not in ("doador", "coletor"):
+        return _error(
+            "Tipo de usuário inválido."
+        )
+
+    if len(senha) < 6:
+        return _error(
+            "A senha precisa ter pelo menos 6 caracteres."
+        )
+
+    conexao = conectar()
+
+    try:
+
+        senha_hash = generate_password_hash(senha)
+
+        cursor = conexao.execute("""
+            INSERT INTO usuarios (
+                nome,
+                email,
+                telefone,
+                cpf,
+                endereco,
+                estado_civil,
+                senha_hash,
+                tipo
+            )
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+        """, (
+            nome,
+            email,
+            telefone,
+            cpf,
+            endereco,
+            estado_civil,
+            senha_hash,
+            tipo
+        ))
+
+        conexao.commit()
+
+        usuario_id = cursor.lastrowid
+
+        return jsonify({
+            "ok": True,
+            "id": usuario_id,
+            "nome": nome,
+            "tipo": tipo,
+            "mensagem": "Cadastro realizado com sucesso."
+        }), 201
+
+    except sqlite3.IntegrityError:
+
+        return _error(
+            "Já existe uma conta com este e-mail.",
+            409
+        )
+
+    finally:
+        conexao.close()
+
+
+
+@app.post("/api/login")
+def login():
+
+    dados = request.get_json(silent=True) or {}
+
+    identificador = str(
+        dados.get("identificador", "")
+    ).strip()
+
+    senha = str(
+        dados.get("senha", "")
+    )
+
+    tipo = str(
+        dados.get("tipo", "")
+    ).strip()
+
+    if not identificador or not senha:
+        return _error(
+            "Informe o usuário e a senha."
+        )
+
+    if tipo not in ("doador", "coletor"):
+        return _error(
+            "Tipo de usuário inválido."
+        )
+
+    identificador_numeros = "".join(
+        c for c in identificador
+        if c.isdigit()
+    )
+
+    conexao = conectar()
+
+    try:
+
+        usuario = conexao.execute("""
+            SELECT *
+            FROM usuarios
+            WHERE tipo = ?
+            AND (
+                lower(email) = lower(?)
+                OR telefone = ?
+                OR cpf = ?
+            )
+            LIMIT 1
+        """, (
+            tipo,
+            identificador,
+            identificador,
+            identificador
+        )).fetchone()
+
+        # Caso telefone ou CPF estejam formatados,
+        # fazemos uma segunda busca somente por números.
+        if usuario is None and identificador_numeros:
+
+            usuarios = conexao.execute("""
+                SELECT *
+                FROM usuarios
+                WHERE tipo = ?
+            """, (tipo,)).fetchall()
+
+            for candidato in usuarios:
+
+                telefone = "".join(
+                    c for c in (candidato["telefone"] or "")
+                    if c.isdigit()
+                )
+
+                cpf = "".join(
+                    c for c in (candidato["cpf"] or "")
+                    if c.isdigit()
+                )
+
+                if (
+                    identificador_numeros == telefone
+                    or identificador_numeros == cpf
+                ):
+                    usuario = candidato
+                    break
+
+        if usuario is None:
+
+            return _error(
+                "E-mail, telefone, CPF ou senha incorretos.",
+                401
+            )
+
+        senha_correta = check_password_hash(
+            usuario["senha_hash"],
+            senha
+        )
+
+        if not senha_correta:
+
+            return _error(
+                "E-mail, telefone, CPF ou senha incorretos.",
+                401
+            )
+
+        session["usuario_id"] = usuario["id"]
+        session["tipo"] = usuario["tipo"]
+        session["nome"] = usuario["nome"]
+
+        return jsonify({
+            "ok": True,
+            "usuario": {
+                "id": usuario["id"],
+                "nome": usuario["nome"],
+                "tipo": usuario["tipo"]
+            }
+        })
+    finally:
+        conexao.close()
+
+
+@app.post("/api/logout")
+def logout():
+    session.clear()
+
+    return jsonify({
+        "ok": True,
+        "mensagem": "Logout realizado com sucesso."
+    })
+# ---------------------------------------------------------y
 # PÁGINA INICIAL
 # ---------------------------------------------------------
 

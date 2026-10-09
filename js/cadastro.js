@@ -6,7 +6,7 @@ document.addEventListener("DOMContentLoaded", function () {
   var cpf = document.getElementById("cpf");
   aplicarMascara(telefone, mascaraTelefone);
   aplicarMascara(cpf, mascaraCPF);
-  form.addEventListener("submit", function (event) {
+form.addEventListener("submit", async function (event) {
     event.preventDefault();
     limparErros(form);
     esconderAlerta();
@@ -61,32 +61,68 @@ document.addEventListener("DOMContentLoaded", function () {
     }
     if (!ok) return;
     var tipo = coletor ? "coletor" : "doador";
-    if (dbExiste(tipo, email, cpfValor)) {
-      mostrarAlerta("Ja existe uma conta com este e-mail ou CPF.", "erro");
-      return;
-    }
-    var usuario = {
-      id: Date.now().toString(),
-      nome: nome,
-      email: email,
-      telefone: tel,
-      cpf: cpfValor,
-      endereco: endereco,
-      estadoCivil: estadoCivil ? estadoCivil.value : "",
-      senha: senha,
-    };
-    dbAdicionarUsuario(tipo, usuario);
-    sessaoSalvar({
-      tipo: tipo,
-      id: usuario.id,
-      nome: usuario.nome,
-      logadoEm: new Date().toISOString(),
+
+try {
+
+    var resposta = await fetch("/api/cadastro", {
+        method: "POST",
+
+        headers: {
+            "Content-Type": "application/json"
+        },
+
+        body: JSON.stringify({
+            nome: nome,
+            email: email,
+            telefone: tel,
+            cpf: cpfValor,
+            endereco: endereco,
+            estadoCivil: estadoCivil ? estadoCivil.value : "",
+            senha: senha,
+            tipo: tipo
+        })
     });
+
+    var resultado = await resposta.json();
+
+    if (!resposta.ok) {
+
+        mostrarAlerta(
+            resultado.erro || "Não foi possível realizar o cadastro.",
+            "erro"
+        );
+
+        return;
+    }
+
     localStorage.setItem(
-      DB_KEYS.lembrar,
-      JSON.stringify({ tipo: tipo, identificador: email }),
+        DB_KEYS.lembrar,
+        JSON.stringify({
+            tipo: tipo,
+            identificador: email
+        })
     );
-    window.location.href =
-      tipo === "coletor" ? "dashboard-coletor.html" : "dashboard-doador.html";
+
+    mostrarAlerta(
+        "Cadastro realizado com sucesso!",
+        "sucesso"
+    );
+
+    setTimeout(function () {
+
+        window.location.href =
+            "login.html";
+
+    }, 1000);
+
+} catch (erro) {
+
+    console.error(erro);
+
+    mostrarAlerta(
+        "Não foi possível conectar ao servidor.",
+        "erro"
+    );
+}
   });
 });
