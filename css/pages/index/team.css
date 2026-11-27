@@ -1,0 +1,59 @@
+/* EcoMap landing - team */
+.team-grid {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  max-width: 860px;
+  margin-left: auto;
+  margin-right: auto;
+  margin-top: 32px;
+}
+.team-grid article {
+  background: transparent;
+  border: 0;
+  padding: 8px;
+  transition: 0.2s ease;
+}
+.team-grid article:hover {
+  transform: translateY(-4px);
+}
+.team-photo {
+  align-items: center;
+  background: #ffffff;
+  border: 3px solid rgba(255, 255, 255, 0.9);
+  border-radius: 50%;
+  color: #6dad95;
+  display: flex;
+  flex: 0 0 184px;
+  height: 184px;
+  justify-content: center;
+  margin: 0 auto 10px;
+  overflow: hidden;
+  width: 184px;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.25);
+}
+.team-photo img {
+  border-radius: 50%;
+  height: 100%;
+  object-fit: cover;
+  width: 100%;
+}
+.team-photo .team-photo-otavio {
+  object-position: center 38%;
+  transform: scale(1.03);
+}
+.team-grid b,
+.team-grid small {
+  display: block;
+  text-align: center;
+}
+.team-grid b {
+  color: #e0f8e9;
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+.team-grid small {
+  color: #759e8b;
+  font-size: 0.66rem;
+  margin-top: 4px;
+}
