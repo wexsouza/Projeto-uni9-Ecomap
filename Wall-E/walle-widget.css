@@ -615,8 +615,9 @@
   box-shadow: 0 0 38px rgba(63, 194, 139, .15), inset 0 0 28px rgba(63, 194, 139, .08);
   height: 190px;
   position: absolute;
-  transform: rotate(-18deg);
-  width: 190px;
+  transform: rotateX(64deg) rotateZ(-18deg);
+  width: 220px;
+  z-index: 1;
 }
 
 .walle-visual-ring::after {
@@ -633,7 +634,7 @@
 
 .walle-visual-core {
   align-items: center;
-  background: #edfff5;
+  background: #102d28;
   border: 8px solid #19493c;
   border-radius: 50%;
   box-shadow: 0 0 0 1px rgba(130, 238, 190, .7), 0 0 42px rgba(60, 195, 138, .28);
@@ -642,11 +643,13 @@
   justify-content: center;
   overflow: hidden;
   width: 128px;
+  z-index: 2;
 }
 
 .walle-visual-core img {
   height: 90px;
-  mix-blend-mode: multiply;
+  filter: invert(1) hue-rotate(160deg) saturate(.85) brightness(1.2);
+  mix-blend-mode: screen;
   object-fit: contain;
   width: 90px;
 }
@@ -952,7 +955,7 @@
   .walle-identity { border-bottom: 1px solid rgba(120, 202, 171, .14); border-right: 0; display: grid; grid-template-columns: 104px 1fr; min-height: 174px; padding: 22px 24px; text-align: left; }
   .walle-identity::after, .walle-about { display: none; }
   .walle-visual { grid-row: span 1; height: 104px; margin: 0; width: 104px; }
-  .walle-visual-ring { height: 92px; width: 92px; }
+  .walle-visual-ring { height: 92px; width: 108px; }
   .walle-visual-core { border-width: 5px; height: 68px; width: 68px; }
   .walle-visual-core img { height: 48px; width: 48px; }
   .walle-leaf { height: 24px; right: 3px; top: 8px; width: 24px; }
@@ -967,7 +970,7 @@
   .walle-panel { height: calc(100vh - 18px); width: calc(100vw - 18px); }
   .walle-identity { grid-template-columns: 88px 1fr; padding: 18px; }
   .walle-visual { height: 88px; width: 88px; }
-  .walle-visual-ring { height: 78px; width: 78px; }
+  .walle-visual-ring { height: 78px; width: 92px; }
   .walle-visual-core { height: 58px; width: 58px; }
   .walle-visual-core img { height: 40px; width: 40px; }
   .walle-heading h1 { font-size: 25px; }
