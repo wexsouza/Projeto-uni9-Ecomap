@@ -59,8 +59,6 @@ app.secret_key = SECRET_KEY or "chave-local-desenvolvimento"
 
 app.config["MAX_CONTENT_LENGTH"] = 10 * 1024 * 1024
 
-criar_tabelas()
-
 
 # ---------------------------------------------------------
 # ERROS
@@ -72,20 +70,48 @@ def _error(message: str, status: int = 400):
     }), status
 
 
+@app.before_request
+def inicializar_banco_quando_necessario():
+    """Inicializa o esquema só nas rotas que dependem do banco."""
+    rotas_com_banco = {"health", "cadastrar_usuario", "login"}
+    if request.endpoint not in rotas_com_banco:
+        return None
+
+    if app.config.get("DATABASE_INICIALIZADO"):
+        return None
+
+    try:
+        criar_tabelas()
+        app.config["DATABASE_INICIALIZADO"] = True
+    except Exception:
+        app.logger.exception("Falha ao inicializar o banco Neon")
+        database_configurada = bool(os.getenv("DATABASE_URL"))
+        return jsonify({
+            "ok": False,
+            "database_configurada": database_configurada,
+            "database_ok": False,
+            "database_erro": (
+                "DATABASE_URL não está configurada."
+                if not database_configurada
+                else "Não foi possível conectar à Neon; consulte os logs do deploy."
+            ),
+            "openai_configurada": bool(os.getenv("OPENAI_API_KEY")),
+        }), 503
+
+    return None
+
+
 # ---------------------------------------------------------
 # HEALTH CHECK
 # ---------------------------------------------------------
 
 @app.get("/api/health")
 def health():
-
-    configured = bool(
-        os.getenv("OPENAI_API_KEY")
-    )
-
     return jsonify({
         "ok": True,
-        "openai_configurada": configured
+        "database_configurada": bool(os.getenv("DATABASE_URL")),
+        "database_ok": bool(app.config.get("DATABASE_INICIALIZADO")),
+        "openai_configurada": bool(os.getenv("OPENAI_API_KEY")),
     })
 
 
