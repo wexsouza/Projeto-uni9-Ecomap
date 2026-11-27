@@ -10,17 +10,27 @@ ser colocada em HTML, JavaScript ou commitada no GitHub.
 1. Copie `Wall-E/.env.example` para `Wall-E/.env`.
 2. Substitua o valor de `OPENAI_API_KEY` pela chave real.
 3. Instale as dependências com `pip install -r requirements.txt`.
-4. Inicie o backend com `python Wall-E/app.py`.
+4. Inicie o backend com `python Wall-E/app.py` e mantenha esse terminal aberto.
+5. Para usar o Live Server do VS Code, deixe o backend rodando na porta 5000.
+   O frontend encaminha as chamadas de login e cadastro para ele.
 
 O arquivo `Wall-E/.env` já está protegido pelo `.gitignore`.
 
 ### Render
 
-No serviço do Render, abra **Environment** e crie a variável privada
-`OPENAI_API_KEY` usando o mesmo valor guardado no GitHub Secret. O GitHub Secret
-não é disponibilizado automaticamente para aplicações hospedadas no Render;
-ele precisa ser cadastrado no ambiente de execução ou enviado por um workflow
-de deploy seguro.
+No Render, crie um serviço Web conectado ao repositório GitHub. O arquivo
+`render.yaml` define o comando de instalação e inicialização. Em **Environment**,
+cadastre `DATABASE_URL`, `SECRET_KEY` e `OPENAI_API_KEY` como variáveis privadas.
+Esses valores não são enviados pelo GitHub e não devem ser adicionados ao código.
+
+### Banco de dados Neon
+
+O backend usa PostgreSQL e cria a tabela `usuarios` na primeira inicialização.
+Para desenvolvimento local, configure `DATABASE_URL` e `SECRET_KEY` em
+`Wall-E/.env` (o arquivo é ignorado pelo Git). No Render, configure `DATABASE_URL`
+como variável privada usando a URL de conexão Neon com SSL (`sslmode=require`).
+O banco Neon já está hospedado: não se envia o banco ao GitHub; o Render conecta
+a ele usando essa variável.
 
 O frontend conversa somente com `/api/walle/pergunta` e
 `/api/walle/analisar`. A chave permanece exclusivamente no servidor.

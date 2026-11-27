@@ -64,8 +64,9 @@ form.addEventListener("submit", async function (event) {
 
 try {
 
-    var resposta = await fetch("/api/cadastro", {
+    var resposta = await fetch(ecomapApiUrl("/api/cadastro"), {
         method: "POST",
+        credentials: "include",
 
         headers: {
             "Content-Type": "application/json"

@@ -117,8 +117,9 @@ document.addEventListener("DOMContentLoaded", function () {
         if (!id || !pass) return;
 
         try {
-            var resposta = await fetch("/api/login", {
+            var resposta = await fetch(ecomapApiUrl("/api/login"), {
                 method: "POST",
+                credentials: "include",
                 headers: {
                     "Content-Type": "application/json"
                 },

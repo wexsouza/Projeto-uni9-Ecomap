@@ -1,8 +1,9 @@
 import os
 import tempfile
-import sqlite3
 from pathlib import Path
+from urllib.parse import urlsplit
 
+import psycopg
 from dotenv import load_dotenv
 from flask import Flask, jsonify, request, send_from_directory, session
 from werkzeug.security import generate_password_hash, check_password_hash
@@ -29,6 +30,20 @@ load_dotenv(BASE_DIR.parent / ".env")
 PROJECT_ROOT = BASE_DIR.parent
 
 app = Flask(__name__)
+
+
+@app.after_request
+def permitir_frontend_local(response):
+    """Permite ao Live Server local acessar a API Flask durante o desenvolvimento."""
+    origem = request.headers.get("Origin", "")
+    parsed = urlsplit(origem)
+    if parsed.scheme in ("http", "https") and parsed.hostname in ("localhost", "127.0.0.1"):
+        response.headers["Access-Control-Allow-Origin"] = origem
+        response.headers["Access-Control-Allow-Credentials"] = "true"
+        response.headers["Access-Control-Allow-Headers"] = "Content-Type"
+        response.headers["Access-Control-Allow-Methods"] = "GET, POST, OPTIONS"
+        response.headers["Vary"] = "Origin"
+    return response
 
 SECRET_KEY = os.getenv("SECRET_KEY")
 
@@ -291,7 +306,8 @@ def cadastrar_usuario():
                 senha_hash,
                 tipo
             )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
+            RETURNING id
         """, (
             nome,
             email,
@@ -303,9 +319,8 @@ def cadastrar_usuario():
             tipo
         ))
 
+        usuario_id = cursor.fetchone()["id"]
         conexao.commit()
-
-        usuario_id = cursor.lastrowid
 
         return jsonify({
             "ok": True,
@@ -315,7 +330,7 @@ def cadastrar_usuario():
             "mensagem": "Cadastro realizado com sucesso."
         }), 201
 
-    except sqlite3.IntegrityError:
+    except psycopg.errors.UniqueViolation:
 
         return _error(
             "Já existe uma conta com este e-mail.",
@@ -366,11 +381,11 @@ def login():
         usuario = conexao.execute("""
             SELECT *
             FROM usuarios
-            WHERE tipo = ?
+            WHERE tipo = %s
             AND (
-                lower(email) = lower(?)
-                OR telefone = ?
-                OR cpf = ?
+                lower(email) = lower(%s)
+                OR telefone = %s
+                OR cpf = %s
             )
             LIMIT 1
         """, (
@@ -387,7 +402,7 @@ def login():
             usuarios = conexao.execute("""
                 SELECT *
                 FROM usuarios
-                WHERE tipo = ?
+                WHERE tipo = %s
             """, (tipo,)).fetchall()
 
             for candidato in usuarios:

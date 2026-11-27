@@ -1,7 +1,8 @@
 (function () {
   "use strict";
 
-  var apiBase = window.WALLE_API_BASE || (window.location.protocol === "file:" ? "http://127.0.0.1:5000" : "");
+  var localFrontend = ["localhost", "127.0.0.1"].indexOf(window.location.hostname) !== -1 && window.location.port !== "5000";
+  var apiBase = window.WALLE_API_BASE || window.ECOMAP_API_BASE || (window.location.protocol === "file:" || localFrontend ? "http://127.0.0.1:5000" : "");
   var apiUrl = window.WALLE_API_URL || apiBase + "/api/walle/analisar";
   var widget = document.createElement("section");
   widget.className = "walle-widget";
@@ -103,7 +104,7 @@
     status.textContent = "WALL-E esta analisando a imagem...";
 
     try {
-      var response = await fetch(apiUrl, { method: "POST", body: formData });
+      var response = await fetch(apiUrl, { method: "POST", credentials: "include", body: formData });
       var data = await readJsonResponse(response);
       if (!response.ok) throw new Error(data.erro || "Nao foi possivel analisar a imagem.");
       showResult(data);
@@ -148,7 +149,7 @@
     addChatMessage(question, "is-user");
     addChatMessage("Vou pensar nisso...", "is-walle");
     try {
-      var response = await fetch(window.WALLE_CHAT_URL || apiBase + "/api/walle/pergunta", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ pergunta: question }) });
+      var response = await fetch(window.WALLE_CHAT_URL || apiBase + "/api/walle/pergunta", { method: "POST", credentials: "include", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ pergunta: question }) });
       var data = await readJsonResponse(response);
       if (!response.ok) throw new Error(data.erro || "Nao foi possivel responder agora.");
       chatLog.lastChild.textContent = data.resposta;

@@ -4,6 +4,20 @@ var DB_KEYS = {
   sessao: "ecomaps_sessao",
   lembrar: "ecomaps_lembrar",
 };
+
+// O Live Server do projeto usa uma porta diferente do Flask. Encaminha as
+// chamadas de API para o backend local durante o desenvolvimento.
+var localHost = ["localhost", "127.0.0.1"].indexOf(window.location.hostname) !== -1;
+var isFlaskOrigin = window.location.port === "5000";
+window.ECOMAP_API_BASE = window.ECOMAP_API_BASE ||
+  (window.location.protocol === "file:" || (localHost && !isFlaskOrigin)
+    ? "http://127.0.0.1:5000"
+    : "");
+
+function ecomapApiUrl(path) {
+  return window.ECOMAP_API_BASE + path;
+}
+
 function dbLer(chave) {
   try {
     return JSON.parse(localStorage.getItem(chave)) || [];
