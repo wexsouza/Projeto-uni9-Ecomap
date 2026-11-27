@@ -155,30 +155,29 @@
 }
 .landing-logo-orbit {
   align-items: center;
-  background: #edfff5;
-  border: 8px solid rgba(31, 95, 72, 0.85);
+  background: #102d28;
+  border: 8px solid #19493c;
   border-radius: 50%;
   box-shadow:
-    0 0 0 1px #69dfa8,
-    0 0 52px rgba(67, 213, 147, 0.3);
+    0 0 0 1px rgba(130, 238, 190, .7),
+    0 0 42px rgba(60, 195, 138, .28);
   display: flex;
-  height: 155px;
+  height: 144px;
   justify-content: center;
   left: 50%;
   overflow: hidden;
   position: absolute;
   top: 50%;
   transform: translate(-50%, -50%);
-  width: 155px;
+  width: 144px;
   z-index: 1;
 }
 .landing-logo-orbit img {
   filter: invert(1) hue-rotate(160deg) saturate(.85) brightness(1.2);
-  height: 145px;
+  height: 90px;
   mix-blend-mode: screen;
-  object-fit: cover;
-  transform: scale(1.06);
-  width: 145px;
+  object-fit: contain;
+  width: 90px;
 }
 .hero-bubble {
   background: rgba(17, 62, 49, 0.9);
