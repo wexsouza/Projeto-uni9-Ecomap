@@ -617,7 +617,17 @@
   position: absolute;
   transform: rotateX(64deg) rotateZ(-18deg);
   width: 220px;
-  z-index: 1;
+}
+
+.walle-visual-ring::before {
+  border: inherit;
+  border-radius: inherit;
+  box-shadow: 0 0 12px rgba(63, 194, 139, .2);
+  clip-path: inset(50% 0 0);
+  content: "";
+  inset: 0;
+  position: absolute;
+  z-index: 3;
 }
 
 .walle-visual-ring::after {

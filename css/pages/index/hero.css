@@ -173,7 +173,9 @@
   z-index: 1;
 }
 .landing-logo-orbit img {
+  filter: invert(1) hue-rotate(160deg) saturate(.85) brightness(1.2);
   height: 145px;
+  mix-blend-mode: screen;
   object-fit: cover;
   transform: scale(1.06);
   width: 145px;
