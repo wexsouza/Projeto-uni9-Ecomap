@@ -2,14 +2,18 @@
 /* ---------- Corpo docente ---------- */
 .faculty-section {
   background: #ffffff;
-  padding: 40px 20px;
+  padding: 18px 20px 24px;
+}
+
+.faculty-section .section-sub {
+  margin: 4px 0 12px;
 }
 
 .faculty-grid {
   display: grid;
-  gap: 32px 24px;
+  gap: 20px 24px;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  margin: 34px auto 0;
+  margin: 12px auto 0;
   max-width: 900px;
   place-items: start center;
 }
@@ -18,7 +22,7 @@
   align-items: center;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 8px;
   text-align: center;
 }
 
@@ -32,10 +36,10 @@
   color: var(--verde-escuro);
   display: flex;
   font-size: 0.82rem;
-  height: 234px;
+  height: 200px;
   justify-content: center;
   overflow: hidden;
-  width: 234px;
+  width: 200px;
   transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
 

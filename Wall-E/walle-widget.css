@@ -513,7 +513,8 @@
   box-shadow: 0 34px 100px rgba(0, 10, 8, .68), 0 0 70px rgba(37, 158, 112, .12);
   background-repeat: no-repeat;
   display: none;
-  height: min(730px, calc(100vh - 64px));
+  height: min(730px, calc(100vh - 24px));
+  height: min(730px, calc(100dvh - 24px));
   left: 50%;
   max-width: 1120px;
   overflow: hidden;
@@ -521,7 +522,7 @@
   position: fixed;
   right: auto;
   top: 50%;
-  transform: translate(-50%, -47%);
+  transform: translate(-50%, -50%);
   width: min(1120px, calc(100vw - 64px));
   z-index: 2;
 }
@@ -587,7 +588,7 @@
   background: radial-gradient(ellipse at 50% 112%, rgba(0, 239, 160, .18), rgba(6, 61, 45, .42) 28%, transparent 60%);
   border: 0;
   display: flex;
-  flex: 0 0 218px;
+  flex: 0 0 clamp(108px, 30dvh, 218px);
   flex-direction: column;
   align-items: center;
   justify-content: center;
@@ -614,11 +615,11 @@
 .walle-visual {
   align-items: center;
   display: flex;
-  height: 230px;
+  height: clamp(112px, 28dvh, 230px);
   justify-content: center;
   margin: 0 auto;
   position: relative;
-  width: 230px;
+  width: clamp(112px, 28dvh, 230px);
   z-index: 1;
 }
 
@@ -626,10 +627,10 @@
   border: 1px solid rgba(107, 222, 170, .4);
   border-radius: 50%;
   box-shadow: 0 0 38px rgba(63, 194, 139, .15), inset 0 0 28px rgba(63, 194, 139, .08);
-  height: 190px;
+  height: clamp(96px, 24dvh, 190px);
   position: absolute;
   transform: rotateX(64deg) rotateZ(-18deg);
-  width: 220px;
+  width: clamp(112px, 28dvh, 220px);
 }
 
 .walle-visual-ring::before {
@@ -662,19 +663,19 @@
   border-radius: 50%;
   box-shadow: 0 0 0 1px rgba(130, 238, 190, .7), 0 0 42px rgba(60, 195, 138, .28);
   display: flex;
-  height: 128px;
+  height: clamp(64px, 16dvh, 128px);
   justify-content: center;
   overflow: hidden;
-  width: 128px;
+  width: clamp(64px, 16dvh, 128px);
   z-index: 2;
 }
 
 .walle-visual-core img {
-  height: 90px;
+  height: 70%;
   filter: invert(1) hue-rotate(160deg) saturate(.85) brightness(1.2);
   mix-blend-mode: screen;
   object-fit: contain;
-  width: 90px;
+  width: 70%;
 }
 
 .walle-leaf {
@@ -736,7 +737,7 @@
   flex: 1 1 auto;
   flex-direction: column;
   min-width: 0;
-  overflow: auto;
+  overflow: hidden;
   padding: 0 64px 22px;
   position: relative;
   z-index: 1;
@@ -746,7 +747,7 @@
   background: transparent;
   border: 0;
   display: block;
-  margin: 0 0 24px;
+  margin: 0 0 clamp(8px, 2.5dvh, 24px);
   padding: 0;
   text-align: center;
 }
@@ -757,7 +758,7 @@
   font-size: clamp(26px, 3.2vw, 38px);
   letter-spacing: -.03em;
   line-height: 1.15;
-  margin: 9px 0 8px;
+  margin: clamp(3px, 1.2dvh, 9px) 0 clamp(3px, 1.2dvh, 8px);
 }
 
 .walle-heading p {
@@ -773,7 +774,7 @@
 
 .walle-quick-grid {
   display: grid;
-  gap: 22px;
+  gap: clamp(6px, 2.5vw, 22px);
   grid-template-columns: repeat(4, minmax(0, 1fr));
   margin: 0 auto;
   max-width: 760px;
@@ -789,9 +790,9 @@
   cursor: pointer;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: clamp(4px, 1.3dvh, 10px);
   justify-content: flex-start;
-  min-height: 112px;
+  min-height: clamp(64px, 14dvh, 112px);
   padding: 4px 8px;
   text-align: center;
   transition: background 160ms ease, color 160ms ease, transform 160ms ease;
@@ -813,9 +814,9 @@
   color: #72e5af;
   display: flex;
   font-size: 19px;
-  height: 44px;
+  height: clamp(32px, 5.5dvh, 44px);
   justify-content: center;
-  width: 44px;
+  width: clamp(32px, 5.5dvh, 44px);
   box-shadow: 0 0 15px rgba(0, 239, 160, .07), inset 0 0 12px rgba(0, 239, 160, .04);
 }
 
@@ -840,9 +841,9 @@
 
 .walle-examples {
   border: 0;
-  margin: 7px auto 0;
+  margin: clamp(2px, 1dvh, 7px) auto 0;
   max-width: 760px;
-  padding: 8px 0 14px;
+  padding: clamp(3px, 1.2dvh, 8px) 0 clamp(4px, 1.8dvh, 14px);
   width: 100%;
 }
 
@@ -868,7 +869,7 @@
   color: #9fcabb;
   cursor: pointer;
   font-size: 10px;
-  padding: 7px 10px;
+  padding: clamp(4px, .9dvh, 7px) 10px;
   transition: background 160ms ease, border-color 160ms ease, color 160ms ease;
 }
 
@@ -930,8 +931,8 @@
 
 .walle-status,
 .walle-result { margin-top: 10px; }
-.walle-chat { border-top: 0; margin: auto auto 0; max-width: 760px; padding-top: 14px; position: sticky; bottom: 0; width: 100%; background: linear-gradient(180deg, rgba(2, 11, 9, 0), #020b09 24%); }
-.walle-chat-log { max-height: 90px; overflow-y: auto; }
+.walle-chat { border-top: 0; flex: 0 0 auto; margin: auto auto 0; max-width: 760px; padding-top: clamp(4px, 1.8dvh, 14px); position: relative; width: 100%; background: linear-gradient(180deg, rgba(2, 11, 9, 0), #020b09 24%); }
+.walle-chat-log { max-height: clamp(30px, 9dvh, 90px); overflow-y: auto; }
 .walle-chat-form { align-items: center; background: rgba(2, 11, 9, .76); border: 1px solid rgba(0, 239, 160, .28); border-radius: 999px; box-shadow: 0 10px 30px rgba(0, 0, 0, .2), inset 0 0 20px rgba(45, 172, 119, .035); gap: 8px; margin-top: 10px; padding: 6px 7px 6px 16px; backdrop-filter: blur(14px); }
 .walle-chat-form:focus-within { border-color: rgba(105, 229, 173, .72); box-shadow: 0 0 0 3px rgba(59, 192, 137, .1); }
 .walle-input-mark { color: #67dca4; font-size: 17px; transform: rotate(45deg); }
@@ -945,19 +946,19 @@
 
 @media (max-width: 760px) {
   .walle-widget { inset: auto 14px 14px auto; }
-  .walle-panel { border-radius: 18px; height: min(760px, calc(100vh - 28px)); width: calc(100vw - 28px); }
-  .walle-layout { display: flex; height: calc(100% - 58px); overflow-y: auto; }
-  .walle-identity { flex-basis: 172px; }
+  .walle-panel { border-radius: 18px; height: min(760px, calc(100vh - 24px)); height: min(760px, calc(100dvh - 24px)); width: calc(100vw - 24px); }
+  .walle-layout { display: flex; height: calc(100% - 58px); overflow: hidden; }
+  .walle-identity { flex-basis: clamp(100px, 27dvh, 172px); }
   .walle-identity::after { height: 400px; top: 195%; width: 92vw; }
-  .walle-visual { height: 172px; width: 172px; }
-  .walle-visual-ring { height: 148px; width: 168px; }
+  .walle-visual { height: clamp(100px, 26dvh, 172px); width: clamp(100px, 26dvh, 172px); }
+  .walle-visual-ring { height: clamp(86px, 22dvh, 148px); width: clamp(98px, 25dvh, 168px); }
   .walle-visual-core { border-width: 5px; height: 68px; width: 68px; }
   .walle-visual-core img { height: 48px; width: 48px; }
   .walle-leaf { display: none; }
-  .walle-conversation { flex: 1 0 auto; overflow: visible; padding: 0 24px 18px; }
+  .walle-conversation { flex: 1 1 0; min-height: 0; overflow: hidden; padding: 0 24px clamp(6px, 1.8dvh, 18px); }
   .walle-quick-grid { gap: 8px; }
-  .walle-quick-card { min-height: 96px; padding: 4px 3px; }
-  .walle-quick-icon { height: 40px; width: 40px; }
+  .walle-quick-card { min-height: clamp(58px, 13dvh, 96px); padding: 4px 3px; }
+  .walle-quick-icon { height: clamp(32px, 6.5dvh, 40px); width: clamp(32px, 6.5dvh, 40px); }
   .walle-quick-card b { font-size: 10px; }
   .walle-examples { padding-bottom: 12px; }
   .walle-topbar { padding: 0 18px; }
@@ -965,16 +966,15 @@
 }
 
 @media (max-width: 430px) {
-  .walle-panel { height: calc(100vh - 18px); width: calc(100vw - 18px); }
-  .walle-identity { flex-basis: 150px; }
+  .walle-panel { height: calc(100vh - 18px); height: calc(100dvh - 18px); width: calc(100vw - 18px); }
+  .walle-identity { flex-basis: clamp(90px, 25dvh, 150px); }
   .walle-identity::after { height: 340px; top: 196%; }
-  .walle-visual { height: 150px; width: 150px; }
-  .walle-visual-ring { height: 130px; width: 148px; }
-  .walle-visual-core { height: 58px; width: 58px; }
-  .walle-visual-core img { height: 40px; width: 40px; }
-  .walle-heading h1 { font-size: 25px; }
+  .walle-visual { height: clamp(92px, 24dvh, 150px); width: clamp(92px, 24dvh, 150px); }
+  .walle-visual-ring { height: clamp(80px, 21dvh, 130px); width: clamp(90px, 24dvh, 148px); }
+  .walle-visual-core { height: clamp(54px, 13dvh, 68px); width: clamp(54px, 13dvh, 68px); }
+  .walle-heading h1 { font-size: clamp(20px, 6vw, 25px); }
   .walle-quick-grid { gap: 2px; }
-  .walle-quick-card { min-height: 88px; }
+  .walle-quick-card { min-height: clamp(54px, 14dvh, 88px); }
   .walle-quick-card b { font-size: 9px; }
   .walle-examples > div { gap: 6px; }
   .walle-examples button { font-size: 9px; padding: 6px 8px; }
@@ -982,4 +982,30 @@
   .walle-upload { min-height: 44px; padding: 8px; }
   .walle-identity-copy { right: 54px; }
   .walle-status-pill { font-size: 10px; padding: 5px 8px; }
+}
+
+@media (max-height: 560px) {
+  .walle-topbar { height: 46px; }
+  .walle-layout { height: calc(100% - 46px); }
+  .walle-identity { flex-basis: clamp(78px, 20dvh, 108px); }
+  .walle-visual { height: clamp(82px, 20dvh, 108px); width: clamp(82px, 20dvh, 108px); }
+  .walle-visual-ring { height: clamp(70px, 17dvh, 92px); width: clamp(82px, 20dvh, 108px); }
+  .walle-visual-core { border-width: 4px; height: clamp(48px, 12dvh, 62px); width: clamp(48px, 12dvh, 62px); }
+  .walle-heading { margin-bottom: 5px; }
+  .walle-heading h1 { font-size: 20px; margin: 2px 0; }
+  .walle-heading p { font-size: 11px; }
+  .walle-quick-card { gap: 3px; min-height: 52px; }
+  .walle-quick-icon { height: 28px; width: 28px; }
+  .walle-quick-card b { font-size: 9px; }
+  .walle-examples { margin-top: 1px; padding: 2px 0 4px; }
+  .walle-examples > span { font-size: 9px; margin-bottom: 3px; }
+  .walle-examples button { font-size: 8px; padding: 3px 7px; }
+  .walle-upload { gap: 6px; padding: 5px 7px; }
+  .walle-upload b { font-size: 9px; }
+  .walle-upload small { display: none; }
+  .walle-action-icon { font-size: 16px; }
+  .walle-chat { padding-top: 3px; }
+  .walle-chat-log { max-height: clamp(18px, 4dvh, 36px); }
+  .walle-chat-form { margin-top: 4px; padding: 3px 4px 3px 10px; }
+  .walle-chat-form button { height: 30px; width: 30px; }
 }
