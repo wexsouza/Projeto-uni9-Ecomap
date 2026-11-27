@@ -1,2 +1,2 @@
 [tool.vercel]
-entrypoint = "Wall-E/app.py:app"
+entrypoint = "main:app"
