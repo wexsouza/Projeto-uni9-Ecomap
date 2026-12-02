@@ -1,67 +1,102 @@
-(function () {
+﻿(function () {
   "use strict";
 
-  var defaultCenter = [-23.5505, -46.6333];
-  var saoPauloBounds = L.latLngBounds([-25.35, -53.15], [-19.70, -44.00]);
-  var saoPauloViewbox = "-53.15,-19.70,-44.00,-25.35";
+  var saoPauloBounds = L.latLngBounds(window.ECOMAP_MAP_CONFIG.stateBounds);
   var materialColors = { plastico: "#e2b93b", papel: "#8ca6b5", metal: "#7b858c", vidro: "#4d9f83", eletronico: "#8066a8", textil: "#d47755" };
-  var collectionPoints = [
-    { name: "Garrafas PET disponiveis", type: "Plastico · doador proximo", position: [-23.548, -46.638], color: materialColors.plastico },
-    { name: "Caixas de papelao", type: "Papel · doador proximo", position: [-23.555, -46.628], color: materialColors.papel },
-    { name: "Latas separadas", type: "Metal · doador proximo", position: [-23.544, -46.625], color: materialColors.metal }
-  ];
-
-  var map = L.map("donor-map", {
-    zoomControl: false,
-    maxBounds: saoPauloBounds,
-    maxBoundsViscosity: 1.0,
-    minZoom: 7
-  }).setView(defaultCenter, 14);
+  var status = document.querySelector(".map-status");
+  var donationMarkers = L.layerGroup();
+  var map = L.map("donor-map", Object.assign({ zoomControl: false }, window.ecomapStateMapOptions()));
+  window.ecomapFitState(map);
+  donationMarkers.addTo(map);
   L.control.zoom({ position: "bottomright" }).addTo(map);
-  L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", { attribution: "&copy; OpenStreetMap &copy; CARTO", subdomains: "abcd", maxZoom: 19 }).addTo(map);
+  window.ecomapAddBaseMap(map, function () {
+    status.textContent = "Mapa indisponível. Verifique a conexão e recarregue a página.";
+  });
 
   function markerIcon(color) {
     return L.divIcon({ className: "", html: '<span class="map-donation-marker" style="background:' + color + '"></span>', iconSize: [24, 24], iconAnchor: [12, 12] });
   }
 
-  function isSaoPauloState(place) {
-    var address = place.address || {};
-    var state = (address.state || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-    var country = (address.country_code || "").toLowerCase();
-    return state === "sao paulo" && (!country || country === "br");
+  function escapeHtml(value) {
+    return String(value || "").replace(/[&<>\"']/g, function (character) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[character];
+    });
+  }
+  function showDonation(donation) {
+    if (!donation.position || donation.status === "concluida") return;
+    var marker = L.marker(donation.position, { icon: markerIcon(materialColors[donation.type] || "#4d9f83") }).addTo(donationMarkers);
+    marker.bindPopup("<strong>" + escapeHtml(donation.name) + "</strong><br>Tipo: " + escapeHtml(donation.type) +
+      "<br>Quantidade: " + escapeHtml(donation.quantity || "Não informada") +
+      "<br>Endereço: " + escapeHtml([donation.address, donation.city, donation.cep].filter(Boolean).join(", ")) +
+      "<br>Status: " + (donation.status === "aceita" ? "Coleta aceita" : "Disponível"));
+  }
+  var savedDonations = [];
+  var loadingDonations = false;
+  document.querySelector(".map-status").textContent = "Carregando pontos...";
+
+  async function carregarDoacoes() {
+    if (loadingDonations) return;
+    loadingDonations = true;
+    try {
+      await migrarDoacoesLocais();
+      var response = await fetch(ecomapApiUrl("/api/doacoes"), { credentials: "include" });
+      var result = await response.json();
+      if (!response.ok) throw new Error(result.erro || "Não foi possível carregar os materiais.");
+      savedDonations = result.doacoes || [];
+      donationMarkers.clearLayers();
+      savedDonations.forEach(showDonation);
+      status.textContent = savedDonations.filter(function (item) { return item.status !== "concluida"; }).length + " pontos ativos";
+    } catch (error) {
+      status.textContent = "Não foi possível carregar os pontos. Entre novamente e tente recarregar.";
+      console.error("Falha ao carregar pontos do EcoMap:", error);
+    } finally {
+      loadingDonations = false;
+    }
   }
 
-  collectionPoints.forEach(function (point) {
-    var marker = L.marker(point.position, { icon: markerIcon(point.color) }).addTo(map);
-    marker.bindPopup("<strong>" + point.name + "</strong><br>" + point.type + "<br><button class=\"map-select\">Ver disponibilizacao</button>");
-    marker.on("popupopen", function () {
-      var button = document.querySelector(".map-select");
-      if (button) button.addEventListener("click", function () { document.querySelector(".map-status").textContent = point.name + " selecionado"; marker.closePopup(); });
+  async function migrarDoacoesLocais() {
+    var session = sessaoObter();
+    if (!session || session.tipo !== "doador") return;
+    var flag = "ecomaps_migracao_doacoes_" + session.id;
+    var migrated;
+    try { migrated = JSON.parse(localStorage.getItem(flag) || "[]"); }
+    catch (error) { migrated = []; }
+    var legacy;
+    try { legacy = JSON.parse(localStorage.getItem("ecomaps_doacoes") || "[]"); }
+    catch (error) { legacy = []; }
+    var owned = legacy.filter(function (item) {
+      return String(item.ownerId) === String(session.id) && item.position && item.status === "disponivel" && migrated.indexOf(item.id) === -1;
     });
-  });
+    for (var index = 0; index < owned.length; index += 1) {
+      var item = owned[index];
+      var response = await fetch(ecomapApiUrl("/api/doacoes"), {
+        method: "POST", credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(item)
+      });
+      var result = await response.json();
+      if (!response.ok) throw new Error(result.erro || "Não foi possível migrar um material antigo.");
+      migrated.push(item.id);
+      localStorage.setItem(flag, JSON.stringify(migrated));
+    }
+  }
+  carregarDoacoes();
+  window.setInterval(function () {
+    if (document.visibilityState === "visible") carregarDoacoes();
+  }, 5000);
 
   async function geocode(address, city, cep) {
-    var normalizedCep = cep.replace(/\D/g, "");
-    var queries = [
-      address + ", " + city + ", Sao Paulo - SP, Brasil, " + normalizedCep,
-      address + ", " + city + ", Sao Paulo - SP, Brasil"
-    ];
-
-    for (var index = 0; index < queries.length; index += 1) {
-      var params = "format=jsonv2&addressdetails=1&limit=1&bounded=1&viewbox=" + saoPauloViewbox + "&q=" + encodeURIComponent(queries[index]);
-      var response = await fetch("https://nominatim.openstreetmap.org/search?" + params);
-      var places = await response.json();
-      if (!places.length) continue;
-
-      var position = [Number(places[0].lat), Number(places[0].lon)];
-      if (!saoPauloBounds.contains(position) || !isSaoPauloState(places[0])) throw new Error("Esse endereco fica fora do estado de Sao Paulo.");
-      return position;
-    }
-
-    throw new Error("Endereco nao encontrado. Confira rua, numero e CEP.");
+    var response = await fetch(ecomapApiUrl("/api/geocodificar"), {
+      method: "POST", credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ address: address, city: city, cep: cep })
+    });
+    var result = await response.json();
+    if (!response.ok) throw new Error(result.erro || "Não foi possível localizar esse endereço.");
+    var position = result.position.map(Number);
+    if (!saoPauloBounds.contains(position)) throw new Error("Esse endereço fica fora da área atendida em São Paulo.");
+    return position;
   }
-
-  var status = document.querySelector(".map-status");
 
   var menuToggle = document.querySelector(".menu-toggle");
   var navigation = document.querySelector(".topnav");
@@ -107,10 +142,23 @@
     formStatus.textContent = "Localizando o ponto da sua disponibilizacao...";
     try {
       var position = await geocode(address, city, cep);
-      var marker = L.marker(position, { icon: markerIcon(materialColors[type]) }).addTo(map);
-      marker.bindPopup("<strong>" + name + "</strong><br>Material: " + type + "<br>Disponibilizado aqui").openPopup();
+      var donation = {
+        name: name, type: type, quantity: document.querySelector("#material-quantity").value.trim(),
+        address: address, city: city, cep: cep, clean: document.querySelector("#material-clean").checked,
+        position: position
+      };
+      var response = await fetch(ecomapApiUrl("/api/doacoes"), {
+        method: "POST", credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(donation)
+      });
+      var result = await response.json();
+      if (!response.ok) throw new Error(result.erro || "Não foi possível publicar o material.");
+      donation = result.doacao;
+      savedDonations.unshift(donation);
+      showDonation(donation);
+      status.textContent = savedDonations.filter(function (item) { return item.status !== "concluida"; }).length + " pontos ativos";
       map.setView(position, 16);
-      status.textContent = "Novo material no mapa";
       formStatus.textContent = "Material disponibilizado com sucesso.";
       document.querySelector("#donation-form").reset();
     } catch (error) { formStatus.textContent = error.message || "Nao foi possivel adicionar o material."; }

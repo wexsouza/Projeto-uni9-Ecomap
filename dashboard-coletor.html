@@ -3,67 +3,69 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Painel do Coletor — Ecomaps</title>
-  <meta name="description" content="Painel do coletor Ecomaps: novas coletas, coletas aceitas e realizadas." />
+  <title>Painel do Coletor — EcoMap</title>
+  <meta name="description" content="Encontre materiais disponíveis para coleta perto de você." />
   <link rel="icon" href="logo%20EcoMap/logo.jpeg" type="image/jpeg" />
-  <link rel="stylesheet" href="css/shared/base.css" />
-  <link rel="stylesheet" href="css/shared/dashboard.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="css/shared/doador.css" />
+  <link rel="stylesheet" href="css/pages/coletor.css" />
 </head>
-<body class="dashboard-coletor-page">
-  <header class="site-header">
-    <div class="container header-inner">
-      <a class="brand" href="dashboard-coletor.html">
-        <img src="logo%20EcoMap/logo.jpeg" alt="Logotipo Ecomaps" width="40" height="40" />
-        <span>Eco<strong>map</strong></span>
-      </a>
-      <div class="header-right">
-        <span class="badge badge-coletor">Coletor</span>
-        <button class="btn btn-ghost" id="btnSair">SAIR</button>
+<body class="collector-page">
+  <header class="topbar">
+    <a class="brand" href="dashboard-coletor.html"><span class="dashboard-logo"><img src="logo%20EcoMap/logo.jpeg" alt="" /></span>EcoMap</a>
+    <div class="sidebar-intro"><strong>Rede de reciclagem inteligente</strong><span>Área do agente de coleta</span></div>
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="collector-navigation" aria-label="Abrir menu"><span></span><span></span><span></span></button>
+    <nav class="topnav" id="collector-navigation" aria-label="Navegação do coletor">
+      <button class="top-link is-active" type="button" data-scroll="map-section"><span>⌖</span> Mapa de materiais</button>
+      <button class="top-link" type="button" data-scroll="accepted-section"><span>✓</span> Minhas coletas</button>
+      <button class="top-link" type="button" data-scroll="profile-section"><span>◉</span> Meu perfil</button>
+    </nav>
+    <div class="sidebar-walle-hint"><span>+</span><div><b>Coleta consciente</b><small>Cada retirada faz diferença</small></div></div>
+    <div class="profile-menu">
+      <button class="profile-chip" id="profileToggle" type="button" aria-expanded="false" aria-controls="profileDetails"><span class="profile-avatar" id="profileAvatar">C</span><span id="nomeUsuario">Perfil do coletor</span></button>
+      <div class="profile-details" id="profileDetails" hidden>
+        <strong id="profileName">Meu perfil</strong><button type="button" id="profileDataToggle">Ver meus dados</button>
+        <div class="profile-data" id="profileData" hidden>
+          <span><b>Nome</b><em id="pNome">—</em></span><span><b>Telefone</b><em id="pTelefone">—</em></span><span><b>Endereço</b><em id="pEndereco">—</em></span><span><b>E-mail</b><em id="pEmail">—</em></span>
+        </div><button class="profile-logout" id="btnSair" type="button">Sair</button>
       </div>
     </div>
   </header>
-
-  <main class="section">
-    <div class="container">
-      <h1 class="dash-hello">Olá, <span id="nomeUsuario">coletor</span>!</h1>
-      <p class="section-sub left">Acompanhe as coletas disponíveis e o seu histórico.</p>
-
-      <div class="cards-4">
-        <button class="dash-card" data-info="Aqui apareceriam as solicitações de coleta abertas perto de você.">
-          <span class="dash-ico">🔔</span><h3>Novas Coletas</h3><p>Solicitações disponíveis.</p>
-        </button>
-        <button class="dash-card" data-info="Aqui ficariam as coletas que você aceitou e ainda precisa realizar.">
-          <span class="dash-ico">✅</span><h3>Coletas Aceitas</h3><p>Suas coletas agendadas.</p>
-        </button>
-        <button class="dash-card" data-info="Aqui ficaria o histórico das coletas concluídas e os materiais recolhidos.">
-          <span class="dash-ico">📦</span><h3>Coletas Realizadas</h3><p>Histórico de coletas.</p>
-        </button>
-        <button class="dash-card" data-info="Aqui você editaria seus dados pessoais e sua região de atuação.">
-          <span class="dash-ico">👤</span><h3>Meu Perfil</h3><p>Seus dados de coletor.</p>
-        </button>
-      </div>
-
-      <div class="alert alert-info" id="alerta" hidden></div>
-
-      <section class="profile">
-        <h2>Meu perfil</h2>
-        <ul class="profile-list">
-          <li><strong>Nome</strong><span id="pNome">—</span></li>
-          <li><strong>CPF</strong><span id="pCpf">—</span></li>
-          <li><strong>Telefone</strong><span id="pTelefone">—</span></li>
-          <li><strong>E-mail</strong><span id="pEmail">—</span></li>
-          <li><strong>Endereço</strong><span id="pEndereco">—</span></li>
-          <li><strong>Estado civil</strong><span id="pEstadoCivil">—</span></li>
-        </ul>
+  <main class="donor-main collector-main">
+    <header class="dashboard-header"><div><span class="dashboard-eyebrow">PAINEL DO AGENTE DE COLETA</span><p>Encontre materiais disponíveis e organize suas retiradas.</p></div></header>
+    <section class="welcome-strip">
+      <div><span class="dashboard-eyebrow">VISÃO GERAL</span><h1>Olá, <span data-user-name>coletor</span>.</h1><p>Explore o mapa e aceite uma coleta para ver os dados de retirada.</p></div>
+      <div class="impact-mini"><span>DISPONÍVEIS</span><strong id="available-count">0</strong><em>Materiais no mapa</em></div>
+      <div class="impact-mini"><span>MINHAS COLETAS</span><strong id="accepted-count">0</strong><em>Retiradas aceitas</em></div>
+    </section>
+    <div class="collector-grid">
+      <section class="map-section" id="map-section" aria-labelledby="map-title">
+        <div class="section-top"><div><span class="section-kicker">MAPA AO VIVO</span><h1 id="map-title">Materiais para retirar</h1><p>Clique em um ponto para conferir o material e o endereço. Atualiza automaticamente a cada 5 segundos.</p></div><span class="map-status" id="map-status">Carregando pontos...</span></div>
+        <div class="map-toolbar"><span class="map-filter active">⌖ Pontos disponíveis</span><span class="map-filter">♻ Retiradas aceitas</span></div>
+        <div id="collector-map" aria-label="Mapa de materiais disponíveis para coleta"></div>
+        <div class="map-legend"><span><i class="legend-dot green"></i> Disponível</span><span><i class="legend-dot blue"></i> Aceita por você</span></div>
       </section>
+      <aside class="collector-rail">
+        <section class="data-card" id="selected-section"><div class="data-card-head"><div><span class="section-kicker">DETALHES DA RETIRADA</span><h2>Material selecionado</h2></div></div>
+          <div class="empty-data" id="selection-empty"><span>⌖</span><p>Escolha um ponto no mapa.</p><small>O endereço completo aparece após aceitar a coleta.</small></div>
+          <div id="selection-details" class="selection-details" hidden></div>
+          <button id="accept-collection" class="primary-button collector-action" type="button" disabled>Aceitar coleta</button>
+          <p class="form-status" id="collector-status" role="status"></p>
+        </section>
+        <section class="history-section" id="accepted-section" aria-labelledby="accepted-title"><div class="history-head"><div><span class="section-kicker">ACOMPANHAMENTO</span><h2 id="accepted-title">Minhas coletas</h2></div><span class="data-count" id="accepted-badge">0</span></div><div id="accepted-list" class="accepted-list"><div class="empty-data compact-empty"><span>✓</span><p>Nenhuma coleta aceita ainda.</p><small>Selecione um ponto para começar.</small></div></div></section>
+        <section class="data-card collector-profile" id="profile-section"><div class="data-card-head"><div><span class="section-kicker">SUA CONTA</span><h2>Meu perfil</h2></div></div><dl><div><dt>Nome</dt><dd id="profile-nome">—</dd></div><div><dt>CPF</dt><dd id="profile-cpf">—</dd></div><div><dt>Telefone</dt><dd id="profile-telefone">—</dd></div><div><dt>E-mail</dt><dd id="profile-email">—</dd></div><div><dt>Endereço</dt><dd id="profile-endereco">—</dd></div></dl></section>
+      </aside>
     </div>
   </main>
-
-  <footer class="site-footer">
-    <div class="container"><p>Protótipo Ecomaps — dados armazenados apenas no navegador.</p></div>
-  </footer>
-
-  <script src="js/main.js"></script>
-  <script src="js/dashboard.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="js/map-config.js"></script>
+  <script src="js/main.js"></script><script src="js/dashboard.js"></script><script src="js/coletor.js"></script>
+  <script>
+    (function () {
+      var toggle = document.getElementById('profileToggle'), details = document.getElementById('profileDetails');
+      var dataToggle = document.getElementById('profileDataToggle'), data = document.getElementById('profileData');
+      toggle.addEventListener('click', function () { var open = details.hidden; details.hidden = !open; toggle.setAttribute('aria-expanded', String(open)); });
+      dataToggle.addEventListener('click', function () { data.hidden = !data.hidden; dataToggle.textContent = data.hidden ? 'Ver meus dados' : 'Ocultar meus dados'; });
+    }());
+  </script>
 </body>
 </html>

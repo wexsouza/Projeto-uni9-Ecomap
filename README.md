@@ -32,8 +32,7 @@ como variável privada usando a URL de conexão Neon com SSL (`sslmode=require`)
 O banco Neon já está hospedado: não se envia o banco ao GitHub; o Render conecta
 a ele usando essa variável.
 
-O frontend conversa somente com `/api/walle/pergunta` e
-`/api/walle/analisar`. A chave permanece exclusivamente no servidor.
+O frontend usa `/api/cadastro`, `/api/login` e `/api/me` para contas e perfil. Os materiais e aceites s?o compartilhados no Neon pela rota `/api/doacoes`, portanto doador e coletor recebem os mesmos pontos. Os mapas usam Leaflet e tiles do OpenStreetMap; endere?os s?o geocodificados pelo backend via Nominatim. O WALL-E continua usando `/api/walle/pergunta` e `/api/walle/analisar`, e a chave permanece exclusivamente no servidor.
 
 ## ODS Escolhido: Qual Objetivo de Desenvolvimento Sustentável o projeto ataca e por quê?
 O EcoMap está alinhado principalmente ao ODS 12 – Consumo e Produção Responsáveis, pois busca incentivar o descarte correto, a reutilização e a reciclagem de materiais. O projeto reduz a falta de informação sobre pontos de coleta e conecta pessoas que desejam descartar materiais a agentes responsáveis pela coleta, contribuindo para a diminuição de resíduos, o melhor aproveitamento de recursos e a redução dos impactos ambientais.

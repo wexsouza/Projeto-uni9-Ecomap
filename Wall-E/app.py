@@ -1,7 +1,10 @@
+import json
 import os
 import tempfile
+import time
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import urlencode, urlsplit
+from urllib.request import Request, urlopen
 
 import psycopg
 from dotenv import load_dotenv
@@ -30,6 +33,8 @@ load_dotenv(BASE_DIR.parent / ".env")
 PROJECT_ROOT = BASE_DIR.parent
 
 app = Flask(__name__)
+_geocode_cache = {}
+_last_geocode_request = 0.0
 
 
 @app.after_request
@@ -73,7 +78,7 @@ def _error(message: str, status: int = 400):
 @app.before_request
 def inicializar_banco_quando_necessario():
     """Inicializa o esquema só nas rotas que dependem do banco."""
-    rotas_com_banco = {"health", "cadastrar_usuario", "login"}
+    rotas_com_banco = {"health", "cadastrar_usuario", "login", "listar_doacoes", "criar_doacao", "aceitar_doacao", "usuario_atual"}
     if request.endpoint not in rotas_com_banco:
         return None
 
@@ -478,11 +483,225 @@ def login():
             "usuario": {
                 "id": usuario["id"],
                 "nome": usuario["nome"],
-                "tipo": usuario["tipo"]
+                "tipo": usuario["tipo"],
+                "email": usuario["email"],
+                "telefone": usuario["telefone"],
+                "cpf": usuario["cpf"],
+                "endereco": usuario["endereco"],
+                "estadoCivil": usuario["estado_civil"]
             }
         })
     finally:
         conexao.close()
+
+
+def serializar_doacao(row):
+    return {
+        "id": row["id"],
+        "ownerId": row["doador_id"],
+        "ownerName": row["doador_nome"],
+        "name": row["nome_material"],
+        "type": row["tipo_material"],
+        "quantity": row["quantidade"] or "",
+        "address": row["endereco"],
+        "city": row["cidade"],
+        "cep": row["cep"],
+        "clean": row["limpo"],
+        "position": [row["latitude"], row["longitude"]],
+        "status": row["status"],
+        "collectorId": row["coletor_id"],
+        "collectorName": row.get("coletor_nome"),
+        "createdAt": row["criada_em"].isoformat() if row["criada_em"] else None,
+        "acceptedAt": row["aceita_em"].isoformat() if row["aceita_em"] else None,
+    }
+
+
+def carregar_doacao(conexao, doacao_id):
+    return conexao.execute("""
+        SELECT d.*, u.nome AS doador_nome, c.nome AS coletor_nome
+        FROM doacoes d
+        JOIN usuarios u ON u.id = d.doador_id
+        LEFT JOIN usuarios c ON c.id = d.coletor_id
+        WHERE d.id = %s
+    """, (doacao_id,)).fetchone()
+
+
+@app.get("/api/doacoes")
+def listar_doacoes():
+    usuario_id = session.get("usuario_id")
+    usuario_tipo = session.get("tipo")
+    if not usuario_id or usuario_tipo not in ("doador", "coletor"):
+        return _error("Faça login para consultar os materiais.", 401)
+
+    with conectar() as conexao:
+        rows = conexao.execute("""
+            SELECT d.*, u.nome AS doador_nome, c.nome AS coletor_nome
+            FROM doacoes d
+            JOIN usuarios u ON u.id = d.doador_id
+            LEFT JOIN usuarios c ON c.id = d.coletor_id
+            WHERE d.status = 'disponivel'
+               OR d.doador_id = %s
+               OR d.coletor_id = %s
+            ORDER BY d.criada_em DESC
+        """, (usuario_id, usuario_id)).fetchall()
+    return jsonify({"doacoes": [serializar_doacao(row) for row in rows]})
+
+
+@app.post("/api/geocodificar")
+def geocodificar_endereco():
+    global _last_geocode_request
+    if not session.get("usuario_id") or session.get("tipo") != "doador":
+        return _error("Entre com uma conta de doador para localizar o material.", 403)
+
+    dados = request.get_json(silent=True) or {}
+    endereco = str(dados.get("address", "")).strip()
+    cidade = str(dados.get("city", "")).strip()
+    cep = "".join(c for c in str(dados.get("cep", "")) if c.isdigit())
+    if not endereco or not cidade or len(cep) != 8:
+        return _error("Informe o endereço, a cidade e um CEP válido.")
+
+    queries = [
+        f"{endereco}, {cidade}, {cep}, SP, Brasil",
+        f"{endereco}, {cidade}, Sao Paulo, Brasil"
+    ]
+    cache_key = queries[0].casefold()
+    if cache_key in _geocode_cache:
+        return jsonify({"position": _geocode_cache[cache_key]})
+
+    places = []
+    for query in queries:
+        # A instância pública do Nominatim limita o uso a uma solicitação por segundo.
+        delay = 1.05 - (time.monotonic() - _last_geocode_request)
+        if delay > 0:
+            time.sleep(delay)
+        params = urlencode({
+            "format": "jsonv2", "addressdetails": 1, "limit": 1,
+            "bounded": 1, "viewbox": "-53.15,-19.70,-44.00,-25.35", "q": query
+        })
+        req = Request(
+            "https://nominatim.openstreetmap.org/search?" + params,
+            headers={"User-Agent": "EcoMap/1.0", "Accept": "application/json"}
+        )
+        try:
+            with urlopen(req, timeout=12) as response:
+                places = json.loads(response.read().decode("utf-8"))
+        except Exception:
+            app.logger.exception("Falha ao consultar Nominatim")
+            return _error("O serviço de endereços está temporariamente indisponível. Tente novamente.", 502)
+        finally:
+            _last_geocode_request = time.monotonic()
+        if places:
+            break
+
+    if not places:
+        return _error("Endereço não encontrado. Confira a rua, o número e o CEP.", 404)
+
+    place = places[0]
+    position = [float(place["lat"]), float(place["lon"])]
+    address_details = place.get("address", {})
+    state = (address_details.get("state") or "").casefold()
+    country = (address_details.get("country_code") or "").casefold()
+    if not (-25.31222 <= position[0] <= -19.77972 and -53.11 <= position[1] <= -44.16139):
+        return _error("Esse endereço fica fora da área atendida em São Paulo.")
+    if "sao paulo" not in state and "são paulo" not in state:
+        return _error("Confirme um endereço dentro do estado de São Paulo.")
+    if country and country != "br":
+        return _error("Confirme um endereço dentro do Brasil.")
+
+    _geocode_cache[cache_key] = position
+    return jsonify({"position": position})
+
+
+@app.post("/api/doacoes")
+def criar_doacao():
+    usuario_id = session.get("usuario_id")
+    if not usuario_id or session.get("tipo") != "doador":
+        return _error("Entre com uma conta de doador para publicar materiais.", 403)
+
+    dados = request.get_json(silent=True) or {}
+    nome = str(dados.get("name", "")).strip()
+    tipo = str(dados.get("type", "")).strip().lower()
+    quantidade = str(dados.get("quantity", "")).strip()
+    endereco = str(dados.get("address", "")).strip()
+    cidade = str(dados.get("city", "")).strip()
+    cep = str(dados.get("cep", "")).strip()
+    try:
+        latitude, longitude = (float(value) for value in dados.get("position", []))
+    except (TypeError, ValueError):
+        return _error("Não foi possível localizar o endereço no mapa.")
+
+    tipos_validos = {"plastico", "papel", "metal", "vidro", "eletronico", "textil"}
+    if not all((nome, endereco, cidade, cep)) or tipo not in tipos_validos:
+        return _error("Preencha os dados obrigatórios do material.")
+    if not (-25.31222 <= latitude <= -19.77972 and -53.11 <= longitude <= -44.16139):
+        return _error("O endereço precisa estar dentro da área atendida em São Paulo.")
+
+    with conectar() as conexao:
+        result = conexao.execute("""
+            INSERT INTO doacoes (
+                doador_id, nome_material, tipo_material, quantidade,
+                endereco, cidade, cep, limpo, latitude, longitude
+            ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+            RETURNING id
+        """, (
+            usuario_id, nome, tipo, quantidade, endereco, cidade, cep,
+            bool(dados.get("clean")), latitude, longitude
+        ))
+        doacao = carregar_doacao(conexao, result.fetchone()["id"])
+    return jsonify({"doacao": serializar_doacao(doacao)}), 201
+
+
+@app.post("/api/doacoes/<int:doacao_id>/aceitar")
+def aceitar_doacao(doacao_id):
+    usuario_id = session.get("usuario_id")
+    if not usuario_id or session.get("tipo") != "coletor":
+        return _error("Entre com uma conta de coletor para aceitar uma coleta.", 403)
+
+    with conectar() as conexao:
+        result = conexao.execute("""
+            UPDATE doacoes
+            SET status = 'aceita', coletor_id = %s, aceita_em = CURRENT_TIMESTAMP
+            WHERE id = %s AND status = 'disponivel'
+            RETURNING id
+        """, (usuario_id, doacao_id))
+        accepted = result.fetchone()
+        if not accepted:
+            existing = conexao.execute(
+                "SELECT status, coletor_id FROM doacoes WHERE id = %s",
+                (doacao_id,)
+            ).fetchone()
+            if not existing:
+                return _error("Material não encontrado.", 404)
+            if existing["status"] != "aceita" or existing["coletor_id"] != usuario_id:
+                return _error("Esta coleta já foi aceita por outra pessoa.", 409)
+            accepted_id = doacao_id
+        else:
+            accepted_id = accepted["id"]
+        doacao = carregar_doacao(conexao, accepted_id)
+    return jsonify({"doacao": serializar_doacao(doacao)})
+
+
+@app.get("/api/me")
+def usuario_atual():
+    usuario_id = session.get("usuario_id")
+    if not usuario_id:
+        return _error("Faça login novamente.", 401)
+    with conectar() as conexao:
+        usuario = conexao.execute("""
+            SELECT id, nome, email, telefone, cpf, endereco, estado_civil, tipo
+            FROM usuarios WHERE id = %s
+        """, (usuario_id,)).fetchone()
+    if not usuario:
+        session.clear()
+        return _error("Conta não encontrada.", 404)
+    return jsonify({"usuario": {
+        "id": usuario["id"], "nome": usuario["nome"], "email": usuario["email"],
+        "telefone": usuario["telefone"], "cpf": usuario["cpf"],
+        "endereco": usuario["endereco"], "estadoCivil": usuario["estado_civil"],
+        "tipo": usuario["tipo"]
+    }})
+
+
 
 
 @app.post("/api/logout")

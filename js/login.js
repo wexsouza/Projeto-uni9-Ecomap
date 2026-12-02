@@ -169,23 +169,21 @@ var chaveUsuario =
 
 var usuarios = dbLer(chaveUsuario);
 
-var usuarioExistente = usuarios.some(function (u) {
-    return u.id === resultado.usuario.id;
+var usuarioAtualizado = {
+    id: resultado.usuario.id,
+    nome: resultado.usuario.nome,
+    email: resultado.usuario.email || id,
+    telefone: resultado.usuario.telefone || "",
+    cpf: resultado.usuario.cpf || "",
+    endereco: resultado.usuario.endereco || "",
+    estadoCivil: resultado.usuario.estadoCivil || ""
+};
+var indiceUsuario = usuarios.findIndex(function (u) {
+    return String(u.id) === String(resultado.usuario.id);
 });
-
-if (!usuarioExistente) {
-    usuarios.push({
-        id: resultado.usuario.id,
-        nome: resultado.usuario.nome,
-        email: id,
-        telefone: "",
-        cpf: "",
-        endereco: "",
-        estadoCivil: ""
-    });
-
-    dbSalvar(chaveUsuario, usuarios);
-}
+if (indiceUsuario === -1) usuarios.push(usuarioAtualizado);
+else usuarios[indiceUsuario] = Object.assign({}, usuarios[indiceUsuario], usuarioAtualizado);
+dbSalvar(chaveUsuario, usuarios);
 
 // Abre o painel correspondente
 window.location.href =
