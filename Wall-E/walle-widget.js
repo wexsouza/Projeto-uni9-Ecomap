@@ -11,35 +11,16 @@
     '<div class="walle-backdrop" aria-hidden="true"></div>',
     '<div class="walle-greeting" role="status">Ola! Eu sou o WALL-E. Posso conversar sobre reciclagem, sustentabilidade e descarte consciente.</div>',
     '<div class="walle-panel" id="walle-panel">',
-    '  <div class="walle-topbar"><span class="walle-topbrand"><img class="walle-toplogo" src="logo%20EcoMap/logo.jpeg" alt=""> EcoMap <b>/</b> Assistente IA</span><button class="walle-close" type="button" aria-label="Fechar WALL-E">&times;</button></div>',
+    '  <div class="walle-topbar"><span class="walle-topbrand">WALL-E <b>/</b> EcoMap</span><button class="walle-close" type="button" aria-label="Fechar WALL-E">&times;</button></div>',
     '  <div class="walle-layout">',
-    '  <aside class="walle-identity">',
-    '    <div class="walle-visual"><span class="walle-visual-ring"></span><span class="walle-visual-core"><img src="logo%20EcoMap/logo.jpeg" alt=""></span><i class="walle-leaf">+</i></div>',
-    '    <div class="walle-identity-copy"><span class="walle-status-pill"><span></span> Online</span></div>',
-    '  </aside>',
     '  <section class="walle-conversation">',
-    '    <div class="walle-heading">',
-    '      <span class="walle-eyebrow">EcoMap</span><h1>Ol&aacute;! Eu sou o <span class="walle-name">WALL-E</span></h1><p>Seu assistente para escolhas mais sustent&aacute;veis.</p>',
-    '    </div>',
-    '    <div class="walle-quick-grid" aria-label="Acoes rapidas">',
-    '      <button class="walle-quick-card" type="button" data-action="identify"><span class="walle-quick-icon">&#x2618;</span><span><b>Identificar material</b><small>Tire uma foto e descubra o material.</small></span><em>&rarr;</em></button>',
-    '      <button class="walle-quick-card" type="button" data-action="points"><span class="walle-quick-icon">&#x267B;</span><span><b>Pontos de coleta</b><small>Encontre locais de descarte proximos.</small></span><em>&rarr;</em></button>',
-    '      <button class="walle-quick-card" type="button" data-action="sustainability"><span class="walle-quick-icon">&#x1F4A1;</span><span><b>D&uacute;vidas sobre sustentabilidade</b><small>Pergunte sobre reciclagem e meio ambiente.</small></span><em>&rarr;</em></button>',
-    '      <button class="walle-quick-card" type="button" data-action="ecomap"><span class="walle-quick-icon">?</span><span><b>Sobre o EcoMap</b><small>Entenda cadastro, doador e coletor.</small></span><em>&rarr;</em></button>',
-    '    </div>',
-    '    <div class="walle-examples"><span>Perguntas sugeridas</span><div><button type="button" data-question="O que &eacute; esse material?">O que &eacute; esse material?</button><button type="button" data-question="Como funciona o EcoMap?">Como funciona o EcoMap?</button><button type="button" data-question="Onde descartar pl&aacute;stico?">Onde descartar pl&aacute;stico?</button><button type="button" data-question="Me explique o ODS 12.">Me explique o ODS 12.</button></div></div>',
-    '    <div class="walle-media-area">',
-    '      <div class="walle-actions">',
-    '        <label class="walle-upload"><span class="walle-action-icon">&#x25C9;</span><span><b>Tirar foto</b><small>Use a camera</small></span><input class="walle-camera" type="file" accept="image/*" capture="environment" /></label>',
-    '        <label class="walle-upload"><span class="walle-action-icon">&#x25A3;</span><span><b>Escolher imagem</b><small>Da sua galeria</small></span><input class="walle-gallery" type="file" accept="image/jpeg,image/png,image/webp,image/gif" /></label>',
-    '      </div>',
-    '      <div class="walle-preview" hidden><img alt="Previa da imagem selecionada"><span class="walle-preview-name"></span><button class="walle-analyze" type="button">Analisar imagem</button></div>',
-    '    </div>',
-    '    <div class="walle-status" role="status"></div>',
-    '    <div class="walle-result" hidden></div>',
     '    <div class="walle-chat">',
-    '      <div class="walle-chat-log" role="log" aria-live="polite"></div>',
-    '      <form class="walle-chat-form"><span class="walle-input-mark">&#9671;</span><input type="text" placeholder="Digite sua mensagem aqui..." aria-label="Mensagem para o WALL-E"><button type="submit" aria-label="Enviar pergunta">&uarr;</button></form>',
+    '      <div class="walle-chat-log" role="log" aria-live="polite"><p class="walle-chat-message is-walle">Ol&aacute;! Sou o WALL-E. Posso conversar com voc&ecirc; e identificar materiais recicl&aacute;veis.</p></div>',
+    '      <div class="walle-preview" hidden><img alt="Previa da imagem selecionada"><span class="walle-preview-name"></span><button class="walle-analyze" type="button">Analisar imagem</button></div>',
+    '      <div class="walle-attach-menu" hidden><button type="button" data-attach="camera">Tirar foto</button><button type="button" data-attach="gallery">Escolher imagem</button></div>',
+    '      <input class="walle-camera" type="file" accept="image/*" capture="environment" hidden>',
+    '      <input class="walle-gallery" type="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden>',
+    '      <form class="walle-chat-form"><button class="walle-attach-toggle" type="button" aria-label="Anexar imagem" aria-expanded="false">+</button><input type="text" placeholder="Digite sua mensagem aqui..." aria-label="Mensagem para o WALL-E"><button type="submit" aria-label="Enviar pergunta">&uarr;</button></form>',
     '    </div>',
     '  </section>',
     '  </div>',
@@ -58,11 +39,11 @@
   var previewImage = preview.querySelector("img");
   var previewName = preview.querySelector(".walle-preview-name");
   var analyzeButton = widget.querySelector(".walle-analyze");
-  var status = widget.querySelector(".walle-status");
-  var result = widget.querySelector(".walle-result");
   var chatLog = widget.querySelector(".walle-chat-log");
   var chatForm = widget.querySelector(".walle-chat-form");
   var chatInput = chatForm.querySelector("input");
+  var attachToggle = widget.querySelector(".walle-attach-toggle");
+  var attachMenu = widget.querySelector(".walle-attach-menu");
   var selectedImage = null;
   window.setTimeout(function () {
     widget.querySelector(".walle-greeting").classList.add("is-hidden");
@@ -76,18 +57,6 @@
     if (open) chatInput.focus();
   }
 
-  function showResult(data) {
-    var recyclable = data.reciclavel === true ? "Sim" : data.reciclavel === false ? "Nao" : "Nao foi possivel confirmar";
-    result.innerHTML = [
-      "<strong>", data.objeto || "Material nao identificado", "</strong><br>",
-      "Categoria: ", data.categoria || "indeterminada", "<br>",
-      "Reciclavel: ", recyclable, "<br>",
-      "Preparo: ", data.preparo || "Consulte o ponto local.", "<br>",
-      "Destino: ", data.destino || "Consulte o ponto local."
-    ].join("");
-    result.hidden = false;
-  }
-
   trigger.addEventListener("click", function () {
     setOpen(!panel.classList.contains("is-open"));
   });
@@ -97,19 +66,32 @@
 
   async function analyzeImage() {
     if (!selectedImage) return;
+    var image = selectedImage;
+    selectedImage = null;
     var formData = new FormData();
-    formData.append("imagem", selectedImage);
-    result.hidden = true;
-    status.textContent = "WALL-E esta analisando a imagem...";
+    formData.append("imagem", image);
+    preview.hidden = true;
+    addChatMessage("Imagem enviada: " + image.name, "is-user");
+    var typing = addTypingIndicator();
 
     try {
       var response = await fetch(apiUrl, { method: "POST", credentials: "include", body: formData });
       var data = await readJsonResponse(response);
       if (!response.ok) throw new Error(data.erro || "Nao foi possivel analisar a imagem.");
-      showResult(data);
-      status.textContent = "Analise concluida.";
+      var recyclable = data.reciclavel === true ? "Sim, é reciclável." : data.reciclavel === false ? "Não é reciclável." : "Não foi possível confirmar se é reciclável.";
+      var answer = [
+        "Identificação: " + (data.objeto || "material não identificado"),
+        "Categoria: " + (data.categoria || "indeterminada"),
+        recyclable,
+        "Preparo: " + (data.preparo || "Consulte um ponto de coleta local."),
+        "Destino: " + (data.destino || "Consulte um ponto de coleta local."),
+        data.observacao || ""
+      ].filter(Boolean).join("\n");
+      typing.remove();
+      addChatMessage(answer, "is-walle");
     } catch (error) {
-      status.textContent = error.message || "Nao foi possivel conectar ao WALL-E.";
+      typing.remove();
+      addChatMessage(error.message || "Não foi possível conectar ao WALL-E para analisar a imagem.", "is-walle");
     }
   }
 
@@ -117,13 +99,27 @@
     input.addEventListener("change", function () {
       if (!input.files.length) return;
       selectedImage = input.files[0];
+      attachMenu.hidden = true;
+      attachToggle.setAttribute("aria-expanded", "false");
       previewImage.src = URL.createObjectURL(selectedImage);
       previewName.textContent = selectedImage.name;
       preview.hidden = false;
-      status.textContent = "Imagem pronta para analise.";
     });
   });
   analyzeButton.addEventListener("click", analyzeImage);
+
+  attachToggle.addEventListener("click", function () {
+    attachMenu.hidden = !attachMenu.hidden;
+    attachToggle.setAttribute("aria-expanded", String(!attachMenu.hidden));
+  });
+  widget.querySelectorAll("[data-attach]").forEach(function (button) {
+    button.addEventListener("click", function () {
+      var inputSelector = button.getAttribute("data-attach") === "camera" ? ".walle-camera" : ".walle-gallery";
+      attachMenu.hidden = true;
+      attachToggle.setAttribute("aria-expanded", "false");
+      widget.querySelector(inputSelector).click();
+    });
+  });
 
   async function readJsonResponse(response) {
     var body = await response.text();
@@ -141,43 +137,34 @@
     message.textContent = text;
     chatLog.appendChild(message);
     chatLog.scrollTop = chatLog.scrollHeight;
+    return message;
+  }
+
+  function addTypingIndicator() {
+    var message = document.createElement("p");
+    message.className = "walle-chat-message is-walle is-typing";
+    message.setAttribute("aria-label", "WALL-E está respondendo");
+    message.innerHTML = '<span class="walle-sr-only">WALL-E está respondendo</span><span class="walle-typing-dots" aria-hidden="true"><i></i><i></i><i></i></span>';
+    chatLog.appendChild(message);
+    chatLog.scrollTop = chatLog.scrollHeight;
+    return message;
   }
 
   async function submitQuestion(question) {
     if (!question) return;
     addChatMessage(question, "is-user");
-    addChatMessage("Vou pensar nisso...", "is-walle");
+    var typing = addTypingIndicator();
     try {
       var response = await fetch(window.WALLE_CHAT_URL || apiBase + "/api/walle/pergunta", { method: "POST", credentials: "include", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ pergunta: question }) });
       var data = await readJsonResponse(response);
       if (!response.ok) throw new Error(data.erro || "Nao foi possivel responder agora.");
-      chatLog.lastChild.textContent = data.resposta;
-    } catch (error) { chatLog.lastChild.textContent = error.message || "Nao foi possivel conectar ao WALL-E. Inicie o backend Flask e verifique a chave da OpenAI."; }
+      typing.remove();
+      addChatMessage(data.resposta, "is-walle");
+    } catch (error) {
+      typing.remove();
+      addChatMessage(error.message || "Nao foi possivel conectar ao WALL-E. Inicie o backend Flask e verifique a chave da OpenAI.", "is-walle");
+    }
   }
-
-  widget.querySelectorAll("[data-question]").forEach(function (button) {
-    button.addEventListener("click", function () {
-      chatInput.value = button.getAttribute("data-question");
-      chatInput.focus();
-    });
-  });
-
-  widget.querySelectorAll("[data-action]").forEach(function (button) {
-    button.addEventListener("click", function () {
-      var action = button.getAttribute("data-action");
-      if (action === "identify") {
-        widget.querySelector(".walle-camera").click();
-      } else {
-        var questions = {
-          points: "Quais sao os pontos de coleta perto de mim?",
-          sustainability: "Quero tirar duvidas sobre sustentabilidade.",
-          ecomap: "Como funciona o EcoMap, o cadastro, o doador e o coletor?"
-        };
-        chatInput.value = questions[action];
-        chatInput.focus();
-      }
-    });
-  });
 
   chatForm.addEventListener("submit", function (event) {
     event.preventDefault();
